@@ -1,0 +1,36 @@
+packages: []
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: true
+  sharp: true
+  workerd: true
+# Upstream's builds name each other by URL, which pnpm refuses for a dependency's own dependencies
+# unless this is off. Every URL below ends in its tarball's sha256, and the lockfile pins its integrity.
+blockExoticSubdeps: false
+# Alchemy and the distilled SDKs at Alchemy's main, commit 4051c60e3d9c56c2962d8a37479050093f78ed3a, as
+# Alchemy's own registry (pkg.alchemy.run) built it. The library needs Alchemy's WriteScripts binding,
+# which no npm release has yet: these move to npm with the first release after 2.0.0-beta.88.
+overrides:
+  "@alchemy.run/acme": "https://pkg.alchemy.run/@alchemy.run/acme/-/e4e2f004a7b5755f96a77e92b5ae3feb5f95fee9f2918f1c752c2e5c9e169cab.tgz"
+  "@alchemy.run/cloudflare": "https://pkg.alchemy.run/@alchemy.run/cloudflare/-/e1b05db8dc01a57aade69204b58b0be5292f837ca56c64d54e35a92f7392843d.tgz"
+  "@alchemy.run/cloudflare-runtime": "https://pkg.alchemy.run/@alchemy.run/cloudflare-runtime/-/bd734340ff6cd98e23678c84577ad058cf1258e0c85667ad877a74e0b43747d5.tgz"
+  "@alchemy.run/docker": "https://pkg.alchemy.run/@alchemy.run/docker/-/f3c01d4987499b40fbfb58630a4e8733867e3293cb82d4f9ee794d3848e7306d.tgz"
+  "@alchemy.run/frontend-frameworks": "https://pkg.alchemy.run/@alchemy.run/frontend-frameworks/-/d592e8169aeccb5021e194a6ca5144c02f668bcfb2d27fbda4df3b3c3c9bc4b8.tgz"
+  "@alchemy.run/node-utils": "https://pkg.alchemy.run/@alchemy.run/node-utils/-/a4ee4d82b561db2122fe19b43bfd8d52251d53bb1565a57dc61eb76c41d493ad.tgz"
+  "@alchemy.run/redis": "https://pkg.alchemy.run/@alchemy.run/redis/-/594975159355db404c7e8acfbaff961f8ab78329caa5ff29c7f32f011c7c9de3.tgz"
+  "@alchemy.run/test": "https://pkg.alchemy.run/@alchemy.run/test/-/d51e27d19ba47cc9c19e45a6dbddb0db5331783ed47447bdb2fc8be4aceeec33.tgz"
+  "@alchemy.run/sql": "https://pkg.alchemy.run/@alchemy.run/sql/-/3c000ced3f90c049c6dfbb97329a74ab47f1d74c3498416c59126993e3d9dc62.tgz"
+  "@distilled.cloud/acme": "https://pkg.alchemy.run/@distilled.cloud/acme/-/c527b884fb3702543cb6b30615cf64d1a4d90ddb3675672b44090a5ac9f723b9.tgz"
+  "@distilled.cloud/aws": "https://pkg.alchemy.run/@distilled.cloud/aws/-/ed8f8b63ebb50edac019a398ac6e46a132e4bc23bf91a0f41b1ef8c809641712.tgz"
+  "@distilled.cloud/aws4signer": "https://pkg.alchemy.run/@distilled.cloud/aws4signer/-/5708feaaa4fe0db6349e70569eb7c63e250255b0871008f51d7d2629257630de.tgz"
+  "@distilled.cloud/cloudflare": "https://pkg.alchemy.run/@distilled.cloud/cloudflare/-/9dda4305a1387418ef791fdab724e58464653a7776a3f70ba5f6330d3cbf10b7.tgz"
+  "@distilled.cloud/core": "https://pkg.alchemy.run/@distilled.cloud/core/-/9ff38824a6ace0e0a538902389fec2a2a1dc20ecdbdc676cc9568da724a5cdcc.tgz"
+  "@distilled.cloud/iceberg": "https://pkg.alchemy.run/@distilled.cloud/iceberg/-/2494379eda847d30864cf5078bba9a61b62524400abef7ae33a59e2b29b8c0c0.tgz"
+  "@distilled.cloud/s3": "https://pkg.alchemy.run/@distilled.cloud/s3/-/543dd8aba12a45f82ac4f79744074bd0be69928c17af49f4fda01ee21b9911e1.tgz"
+  "@distilled.cloud/upload": "https://pkg.alchemy.run/@distilled.cloud/upload/-/eed28170da0d396f63a8de81ca605137ef950595d5784b55d7f94fe746961008.tgz"
+  "@effect/platform-bun": "4.2.0"
+  "@effect/platform-node": "4.2.0"
+  "@effect/platform-node-shared": "4.2.0"
+  "@effect/sql-d1": "4.2.0"
+  "alchemy": "https://pkg.alchemy.run/alchemy/-/fb9018f584f089592fc8e6b79f518c7f69bb8342cf8d2e53a51e86c3147a7589.tgz"
+  "effect": "4.2.0"

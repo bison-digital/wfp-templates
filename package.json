@@ -1,0 +1,71 @@
+{
+  "name": "@bison-digital/wfp-templates",
+  "version": "0.2.0",
+  "description": "Templates, copies and release channels for Workers for Platforms, over Alchemy's WriteScripts binding.",
+  "keywords": [
+    "alchemy",
+    "cloudflare",
+    "multi-tenant",
+    "workers-for-platforms"
+  ],
+  "homepage": "https://github.com/bison-digital/wfp-templates#readme",
+  "bugs": {
+    "url": "https://github.com/bison-digital/wfp-templates/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bison-digital/wfp-templates.git"
+  },
+  "files": [
+    "lib"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "node --eval \"require('node:fs').rmSync('lib', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "oxlint .",
+    "test": "alchemy-test",
+    "test:unit": "alchemy-test test/*.unit.test.ts",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@alchemy.run/test": "2.0.0-beta.88",
+    "@cloudflare/workers-types": "5.20261117.1",
+    "@distilled.cloud/cloudflare": "1.0.0-rc.23",
+    "@effect/platform-bun": "4.2.0",
+    "@effect/platform-node": "4.2.0",
+    "@types/bun": "1.4.3",
+    "@types/node": "26.6.5",
+    "alchemy": "2.0.0-beta.88",
+    "effect": "4.2.0",
+    "oxfmt": "0.79.0",
+    "oxlint": "^1.89.0",
+    "pathe": "^2.0.3",
+    "typescript": "^7.1.0-dev.20261105.1"
+  },
+  "peerDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@distilled.cloud/cloudflare": "1.0.0-rc.23",
+    "alchemy": "2.0.0-beta.88",
+    "effect": "4.2.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

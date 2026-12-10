@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": true,
+  "singleQuote": false,
+  "tabWidth": 2,
+  "useTabs": false,
+  "printWidth": 100,
+  "endOfLine": "lf",
+  "trailingComma": "all",
+  "sortPackageJson": true,
+  "insertFinalNewline": true,
+  "sortImports": { "newlinesBetween": false },
+  "ignorePatterns": ["lib/**", ".alchemy/**", "node_modules/**", "**/*.md", "pnpm-lock.yaml"]
+}

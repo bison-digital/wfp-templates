@@ -1,4 +1,4 @@
-# @bison-digital/wfp-templates
+# @bison.digital/wfp-templates
 
 Templates, copies and release channels for Cloudflare Workers for Platforms,
 built on Alchemy's `Cloudflare.WorkersForPlatforms.WriteScripts` binding.
@@ -13,7 +13,7 @@ built on Alchemy's `Cloudflare.WorkersForPlatforms.WriteScripts` binding.
 ## Install
 
 ```sh
-pnpm add @bison-digital/wfp-templates
+pnpm add @bison.digital/wfp-templates
 ```
 
 It needs Alchemy with `Cloudflare.WorkersForPlatforms.WriteScripts`, which is on Alchemy's `main` and in no
@@ -25,7 +25,7 @@ this repository's `pnpm-workspace.yaml` does.
 ```typescript
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Layer from "effect/Layer";
-import * as WfpTemplates from "@bison-digital/wfp-templates";
+import * as WfpTemplates from "@bison.digital/wfp-templates";
 
 // the stack
 providers: Layer.mergeAll(Cloudflare.providers(), WfpTemplates.providers()),

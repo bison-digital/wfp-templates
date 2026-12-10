@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@bison-digital/wfp-templates` are recorded here. This project follows
+All notable changes to `@bison.digital/wfp-templates` are recorded here. This project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 **At `0.x` the public API is not frozen.** A minor bump may change the published types or the tags the

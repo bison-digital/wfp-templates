@@ -106,18 +106,18 @@ jobs:
       - name: Publish
         run: |
           version="${GITHUB_REF_NAME#v}"
-          tarball="./release/bison-digital-wfp-templates-$version.tgz"
+          tarball="./release/bison.digital-wfp-templates-$version.tgz"
           integrity="sha512-$(openssl dgst -sha512 -binary "$tarball" | base64 -w0)"
-          held="$(npm view "@bison-digital/wfp-templates@$version" dist.integrity 2>/dev/null || true)"
+          held="$(npm view "@bison.digital/wfp-templates@$version" dist.integrity 2>/dev/null || true)"
           if [ "$held" = "$integrity" ]; then
-            echo "@bison-digital/wfp-templates@$version is already published, as these bytes: skipped."
+            echo "@bison.digital/wfp-templates@$version is already published, as these bytes: skipped."
           elif [ -n "$held" ]; then
-            echo "::error::npm holds @bison-digital/wfp-templates@$version as $held, and this run packed $integrity."
+            echo "::error::npm holds @bison.digital/wfp-templates@$version as $held, and this run packed $integrity."
             exit 1
           else
             npm publish "$tarball" --access public --provenance
           fi
-          echo "- \`@bison-digital/wfp-templates@$version\`: \`$integrity\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`@bison.digital/wfp-templates@$version\`: \`$integrity\`" >> "$GITHUB_STEP_SUMMARY"
 
   # A tag is not a release: the notes are the CHANGELOG's section for the version, taken as it is.
   release:

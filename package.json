@@ -1,5 +1,5 @@
 {
-  "name": "@bison-digital/wfp-templates",
+  "name": "@bison.digital/wfp-templates",
   "version": "0.2.0",
   "description": "Templates, copies and release channels for Workers for Platforms, over Alchemy's WriteScripts binding.",
   "keywords": [

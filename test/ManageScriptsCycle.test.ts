@@ -7,7 +7,14 @@ import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Schedule from "effect/Schedule";
-import CyclePlatformLive, { CycleNs, CyclePlatform } from "./fixtures/manage-scripts-cycle.ts";
+import * as WfpTemplates from "../src/index.ts";
+import { templateVersionOf } from "../src/internal/templateVersion.ts";
+import CyclePlatformLive, {
+  CycleMain,
+  CycleNs,
+  CyclePlatform,
+  CycleTemplate,
+} from "./fixtures/manage-scripts-cycle.ts";
 import { testName } from "./names.ts";
 import { isNotServing as notServing } from "./notServing.ts";
 import { testProviders, testState } from "./providers.ts";
@@ -92,22 +99,62 @@ const afterDeploy = <A, E extends { _tag: string }, R>(eff: Effect.Effect<A, E, 
 const program = Effect.gen(function* () {
   const platform = yield* CyclePlatform;
   const namespace = yield* CycleNs;
-  return { url: platform.url.as<string>(), namespace: namespace.name };
+  const canary = yield* CycleTemplate;
+  const main = yield* CycleMain;
+  return {
+    url: platform.url.as<string>(),
+    namespace: namespace.name,
+    canaryVersion: WfpTemplates.templateVersion(canary),
+    main: main.workerName,
+    mainVersion: main.templateVersion,
+  };
 }).pipe(Effect.provide(CyclePlatformLive));
 
+/** A script in a dispatch namespace, as Cloudflare reads it back. */
+const readScript = (namespace: string, name: string) =>
+  Effect.gen(function* () {
+    const { accountId } = yield* yield* CloudflareEnvironment;
+    const { script } = yield* wfp.getDispatchNamespaceScript({
+      accountId,
+      dispatchNamespace: namespace,
+      scriptName: name,
+    });
+    return script ?? undefined;
+  }).pipe(Effect.catchTag("DispatchNamespaceScriptNotFound", () => Effect.undefined));
+
 test.provider.skipIf(!WFP_ENABLED)(
-  "a template that binds the Worker holding ManageScripts deploys and serves",
+  "a template that binds the Worker holding ManageScripts deploys and serves, promoted in the same deploy",
   (stack) =>
     Effect.gen(function* () {
       yield* stack.destroy();
-      const { url, namespace } = yield* stack.deploy(program);
+      const deployed = yield* stack.deploy(program);
+      const { url, namespace } = deployed;
       const name = testName("ms-cycle");
 
-      yield* call("DELETE", `${url}/scripts/${name}`);
-      const created = yield* afterDeploy(call("POST", `${url}/scripts/${name}`));
-      expect(created.name).toBe(name);
-      expect(yield* firstDispatch(`${url}/dispatch/${name}/whoami`)).toEqual({ tenant: name });
-      yield* call("DELETE", `${url}/scripts/${name}`);
+      // The promoted template, made in the cycle's first deploy, holds its
+      // source's build, not the version of the source's provisional record.
+      expect(deployed.mainVersion).toBe(deployed.canaryVersion);
+      expect(deployed.canaryVersion).not.toBe(yield* templateVersionOf(undefined));
+      expect((yield* readScript(namespace, deployed.main))?.tags).toEqual(
+        expect.arrayContaining([`wfp-templates:template-version:${deployed.canaryVersion}`]),
+      );
+
+      for (const template of ["canary", "main"]) {
+        const copy = `${name}-${template}`;
+        yield* call("DELETE", `${url}/scripts/${copy}`);
+        const created = yield* afterDeploy(
+          call("POST", `${url}/scripts/${copy}?template=${template}`),
+        );
+        expect(created.name).toBe(copy);
+        expect(created.templateVersion).toBe(deployed.canaryVersion);
+        expect(yield* firstDispatch(`${url}/dispatch/${copy}/whoami`)).toEqual({ tenant: copy });
+        yield* call("DELETE", `${url}/scripts/${copy}`);
+      }
+
+      // The next deploy, with nothing provisional, keeps what the first one
+      // recorded.
+      const again = yield* stack.deploy(program);
+      expect(again.mainVersion).toBe(deployed.canaryVersion);
 
       yield* stack.destroy();
       const { accountId } = yield* yield* CloudflareEnvironment;

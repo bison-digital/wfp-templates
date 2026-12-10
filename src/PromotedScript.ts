@@ -309,8 +309,8 @@ export const PromotedScriptProvider = () =>
       if (isResolved(namespace) && namespace !== undefined && namespace !== output.namespace) {
         return { action: "replace" } as const;
       }
-      // 3. No record of what it holds (its state was lost): copy it again, or
-      // ask for a version.
+      // 3. No record of what it holds (its state was lost, or it was made from
+      // a provisional source): copy it again, or ask for a version.
       if (output.uploadMetadata === undefined) return { action: "update" } as const;
       // 4. It holds the build it has, whatever its source did.
       if (props.version === undefined) return { action: "noop" } as const;
@@ -399,9 +399,15 @@ export const PromotedScriptProvider = () =>
       const held = versionOf(script?.tags);
       const sourceVersion = yield* templateVersionOf(from.hash);
       // Omitted, it holds the build it has: the one its tag names, or, with
-      // the tag gone, the one its record names. Only a new template takes its
-      // source's build unasked.
-      const version = news.version ?? held ?? output?.templateVersion ?? sourceVersion;
+      // the tag gone, the one its record names. A record with nothing
+      // uploaded and no script holds no build: its version is its provisional
+      // source's, so, like a new template, it takes its source's build. A lost
+      // record is read back from its script, whose tag still decides.
+      const recorded =
+        script === undefined && output?.uploadMetadata === undefined
+          ? undefined
+          : output?.templateVersion;
+      const version = news.version ?? held ?? recorded ?? sourceVersion;
       // It holds that version, with the code its deploy uploaded: nothing to
       // upload. A repair hands reconcile the observed attributes, so the
       // code is compared with the uploaded record, not the observed etag.

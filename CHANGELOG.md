@@ -7,6 +7,13 @@ All notable changes to `@bison.digital/wfp-templates` are recorded here. This pr
 library writes on scripts; a patch will not. The tags are part of the API: a platform's existing copies are
 found by them.
 
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- `update` takes `secrets`, as `create` does, and sets them with its upload, so a script gets its new code and
+  its new secrets as one version. Its other secrets stay; `deleteSecret` removes one.
+
 ## [0.2.0] - 2026-12-10
 
 The first public release.

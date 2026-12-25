@@ -14,6 +14,10 @@ interface CreateBody {
   bindings?: Record<string, Record<string, unknown>>;
 }
 
+const redacted = (secrets: Record<string, string> | undefined) =>
+  secrets &&
+  Object.fromEntries(Object.entries(secrets).map(([key, value]) => [key, Redacted.make(value)]));
+
 const statusOf = (tag: string) =>
   tag === "ScriptAlreadyExists"
     ? 409
@@ -31,7 +35,7 @@ const statusOf = (tag: string) =>
  * answers with its `_tag`, so the test can assert typed errors.
  *
  * - `POST /scripts/:name` (`{ tags, secrets, bindings }`): `create`.
- * - `POST /scripts/:name/update` (`{ bindings }`): `update`.
+ * - `POST /scripts/:name/update` (`{ secrets, bindings }`): `update`.
  * - `GET /scripts/:name`: `get` (`null` when missing).
  * - `GET /scripts?tag=`: `list`.
  * - `DELETE /scripts/:name`: `delete`.
@@ -114,11 +118,7 @@ export const platformOf = <E, R, TE = never, TR = never>(
         const created = yield* scripts.create(name, {
           tags: body.tags,
           bindings: body.bindings as any,
-          secrets: body.secrets
-            ? Object.fromEntries(
-                Object.entries(body.secrets).map(([key, value]) => [key, Redacted.make(value)]),
-              )
-            : undefined,
+          secrets: redacted(body.secrets),
         });
         return yield* HttpServerResponse.json(created);
       }
@@ -130,9 +130,12 @@ export const platformOf = <E, R, TE = never, TR = never>(
         return yield* HttpServerResponse.json({ deleted: name });
       }
       if (sub[0] === "update" && method === "POST") {
-        const body = (yield* request.json) as Pick<CreateBody, "bindings">;
+        const body = (yield* request.json) as Pick<CreateBody, "bindings" | "secrets">;
         return yield* HttpServerResponse.json(
-          yield* scripts.update(name, { bindings: body.bindings as any }),
+          yield* scripts.update(name, {
+            bindings: body.bindings as any,
+            secrets: redacted(body.secrets),
+          }),
         );
       }
       if (sub[0] === "tags" && method === "PUT") {

@@ -645,7 +645,7 @@ const makeManageScriptsClient = (scope: ClientScope): ManageScriptsClient => {
             ...(yield* keptValues(name, new Set(Object.keys(options?.bindings ?? {})), shape)),
             ...(options?.bindings as Record<string, ScriptValue> | undefined),
           },
-          secrets: undefined,
+          secrets: options?.secrets,
           keepSecrets: true,
         });
       }),

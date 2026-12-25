@@ -8,6 +8,8 @@ interface TemplateEnv {
   ECHO: Service<PropsEcho>;
   COUNTER: DurableObjectNamespace<Counter>;
   TENANT_SECRET?: string;
+  KEPT_SECRET?: string;
+  ADDED_SECRET?: string;
   [key: string]: unknown;
 }
 
@@ -28,6 +30,7 @@ export class Counter extends DurableObject<TemplateEnv> {
  * - `GET /code`: which of the template's codes this script runs (`first`).
  * - `GET /counter`: increments the script's own Durable Object.
  * - `GET /secret`: the `TENANT_SECRET` the platform set on this script.
+ * - `GET /secrets`: every secret the platform set on this script.
  * - `GET /props`: the props its `ECHO` service binding carries.
  * - `GET /env`: the names of every binding in its `env`.
  */
@@ -43,6 +46,12 @@ export default {
         return Response.json({ count: await env.COUNTER.getByName("counter").increment() });
       case "/secret":
         return Response.json({ secret: env.TENANT_SECRET ?? null });
+      case "/secrets":
+        return Response.json({
+          tenant: env.TENANT_SECRET ?? null,
+          kept: env.KEPT_SECRET ?? null,
+          added: env.ADDED_SECRET ?? null,
+        });
       case "/props":
         return Response.json({ props: await env.ECHO.props() });
       case "/env":

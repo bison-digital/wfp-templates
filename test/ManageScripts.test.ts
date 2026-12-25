@@ -755,6 +755,38 @@ describe.sequential("ManageScripts", () => {
     { tags, timeout: TEST_TIMEOUT },
   );
 
+  test.provider.skipIf(!WFP_ENABLED)(
+    "update sets the secrets it is given with its upload, and keeps the others",
+    () =>
+      Effect.gen(function* () {
+        const s = scriptName("secrets");
+        yield* ensureDeleted(s);
+        const first = uploadMarker("first");
+        yield* ok(create(s, { secrets: { TENANT_SECRET: first, KEPT_SECRET: "kept" } }));
+        yield* reach(s, first);
+        expect(yield* dispatch(s, "secrets")).toEqual({ tenant: first, kept: "kept", added: null });
+
+        // One name is kept by `keepBindings` and uploaded too: the upload's value wins.
+        const second = uploadMarker("second");
+        yield* ok(
+          call("POST", `/scripts/${s}/update`, {
+            json: { secrets: { TENANT_SECRET: second, ADDED_SECRET: "added" } },
+          }),
+        );
+        yield* reach(s, second);
+        const set = { tenant: second, kept: "kept", added: "added" };
+        expect(yield* dispatch(s, "secrets")).toEqual(set);
+
+        const before = yield* getScript(s);
+        yield* ok(call("POST", `/scripts/${s}/update`, { json: {} }));
+        expect((yield* getScript(s))?.modifiedOn).not.toBe(before?.modifiedOn);
+        expect(yield* dispatch(s, "secrets")).toEqual(set);
+
+        yield* ensureDeleted(s);
+      }).pipe(logLevel),
+    { tags, timeout: TEST_TIMEOUT },
+  );
+
   test.skipIf(!WFP_ENABLED || !REDEPLOY_ENABLED)(
     "update keeps secrets and tags",
     Effect.gen(function* () {

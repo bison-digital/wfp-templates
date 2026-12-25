@@ -86,6 +86,7 @@ const tenants = yield* WfpTemplates.ManageScripts(namespace, {
 yield* tenants.create("acme", { template: "stable" }); // `bindings` typed by stable's env
 yield* tenants.update("acme", { template: "canary" }); // a move: it keeps its data, secrets and tags
 yield* tenants.update("acme"); // stays on canary
+yield* tenants.update("acme", { secrets: { API_KEY: Redacted.make(key) } }); // sets this one with the upload
 const script = yield* tenants.get("acme"); // script.template === "canary"
 ```
 

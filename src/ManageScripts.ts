@@ -160,6 +160,12 @@ export interface UpdateScriptOptions<
    */
   template?: Key;
   /**
+   * Secrets to set or replace with the upload, so the script gets them and its
+   * code as one version. Every other secret of the script stays; remove one
+   * with `deleteSecret`.
+   */
+  secrets?: Record<string, Redacted.Redacted<string>>;
+  /**
    * New values for the script's bindings, as in `create`. A bucket, index,
    * database, KV namespace, Artifacts namespace or var the script was given
    * its own value for keeps it unless given another, while the template still
@@ -344,8 +350,9 @@ export interface ManageScriptsClient<
     RuntimeContext
   >;
   /**
-   * Upload its template's code and shape to a script. Its secrets and tags
-   * stay; its Durable Objects keep their data. For a few seconds after a
+   * Upload its template's code and shape to a script, with any secrets given
+   * to set ({@link UpdateScriptOptions.secrets}). Its other secrets and its
+   * tags stay; its Durable Objects keep their data. For a few seconds after a
    * deploy that changed the template, a request can still reach this Worker's
    * previous version. An isolate of it that already copied the template
    * uploads the previous template whole, code and shape; one that hasn't
@@ -509,7 +516,7 @@ export interface ManageScriptsOptions<
  * The names a script has values for are recorded on it, in
  * `ALCHEMY_SCRIPT_BINDINGS`, so `update` keeps them. The template's
  * `secret_text` values aren't copied: give each script its own with `secrets`
- * or `putSecret`.
+ * in `create` or `update`, or with `putSecret`, which is a version of its own.
  *
  * The Worker calls the Cloudflare API through Alchemy's
  * `Cloudflare.WorkersForPlatforms.WriteScripts` binding, with a token granted
